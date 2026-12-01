@@ -1,5 +1,11 @@
 function[delta_, deltaf_, deltar_, dtheta_, X_, Y_, ay_] = dynamique(u_,beta_, type_de_contact, glr, glf, mu, Parametre)
 
+disp("===== ENTREE DYNAMIQUE =====")
+disp("glr reçu = ")
+disp(glr)
+disp("glf reçu = ")
+disp(glf)
+
 m = Parametre.m ; %kg
 g = 9.81; % m/s^2
 Iz = Parametre.Iz; %kg/m^2
@@ -12,9 +18,9 @@ Kxf = Parametre.Kxf; % N/m
 Kyf = Parametre.Kyf; % N/m
 Kxr = Parametre.Kxr;
 Kyr = Parametre.Kyr;
+h = Parametre.h;
 
-Fzr = m * g * Lf / L ; %N
-Fzf = m * g * Lr / L ; %N
+
 
 Ti = 0; % temps initial et final
 Tf = 100;
@@ -41,6 +47,11 @@ Y_ = zeros(Nbs, 1);
 
 % Accélération latérale
 ay_ = zeros(Nbs, 1); %dynamique
+
+ax_ = zeros(Nbs, 1);
+
+Fzr_ = zeros(Nbs, 1);
+Fzf_ = zeros(Nbs, 1);
 
 %Glissement longitudinal
 glr_ = glr * ones(Nbs, 1);
@@ -87,7 +98,15 @@ for i=1:(Nbs - 1)
     tauf_0 = tauf_(i);
     Fxf_0 = Fxf_(i);
     Fyf_0 = Fyf_(i);
+   
+
+    % Acceleration longitudinale
+    ax_0 = (u_(i+1) - u_(i)) / dt;
+    ax_(i) = ax_0;
     
+    % Charges normales dynamiques : transfert de charge longitudinal
+    Fzf_0 = (m*g*Lr - m*h*ax_0) / L; % Charge avant
+    Fzr_0 = (m*g*Lf + m*h*ax_0) / L; % Charge arrière
 
     if delta_0 > -pi/2 && delta_0 < pi/2
 
@@ -105,7 +124,7 @@ for i=1:(Nbs - 1)
         elseif type_de_contact == 1
             %Arriere
             %glr_0 = (dthetarsg_0 - u_0 * cos(deltar_0)/ Rdyn)/max(abs(dethetarsg_0),abs(u_0 * cos(deltar_0)/ Rdyn));
-            sigmar_0 = ((1-glr_0) * mu * Fzr)/ (2 * sqrt(Kxr^2 * glr_0^2 + Kyr^2 * tan(deltar_0)^2));
+            sigmar_0 = ((1-glr_0) * mu * Fzr_0)/ (2 * sqrt(Kxr^2 * glr_0^2 + Kyr^2 * tan(deltar_0)^2));
             if sigmar_0 < 1
                 taur_0 = (2 - sigmar_0) * sigmar_0;
             else
@@ -118,7 +137,7 @@ for i=1:(Nbs - 1)
 
             %Avant
             %glf_0 = (dthetarsg_0 - u_0 * cos(beta_0 - deltaf_0)/ Rdyn)/max(abs(dethetarsg_0),abs(u_0 * cos(deltaf_0)/ Rdyn));
-            sigmaf_0 = ((1-glf_0) * mu * Fzf)/ (2 * sqrt(Kxf^2 * glf_0^2 + Kyf^2 * tan(deltaf_0)^2));
+            sigmaf_0 = ((1-glf_0) * mu * Fzf_0)/ (2 * sqrt(Kxf^2 * glf_0^2 + Kyf^2 * tan(deltaf_0)^2));
             if sigmaf_0 < 1
                 tauf_0 = (2 - sigmaf_0) * sigmaf_0;
             else
@@ -168,9 +187,13 @@ for i=1:(Nbs - 1)
         X_(i + 1) = X_1;
         Y_(i + 1) = Y_1;
         ay_(i) = ay_0;
+        ax_(i) = ax_0;
+        Fzr_(i) = Fzr_0;
+        Fzf_(i) = Fzf_0;
+        
 
     else
-        error('L''angle de braquage doit être compris entre -pi/2 et pi/2.');
+        error('L angle de dérive global doit être compris entre -pi/2 et pi/2.');
     end
             
 end

@@ -1,6 +1,6 @@
 function Parametre = parametre(nom_vehicule)
     switch nom_vehicule
-        case "Peugeot"
+        case "Peugeot 208"
             % Pour un peugeot 208 phase 1 
             % Pneumatiques 195/55 R16
             % Rtheo = 0.3105; %m
@@ -21,7 +21,9 @@ function Parametre = parametre(nom_vehicule)
             Parametre.Kyf = 120000; % N/m
             % Rapport de demultiplication direction
             Parametre.id = 16.2; 
-        case "Ferrari"
+            Parametre.temps = 10; %s
+            Parametre.h = 0.52; %m, hauteur CDG
+        case "Ferrari 488 GTB"
             % Ferrari 488 GTB
             Parametre.m = 1475; % masse (kg)
             Parametre.Iz = 2500; % inertie en lacet (kg.m^2)
@@ -38,6 +40,8 @@ function Parametre = parametre(nom_vehicule)
             Parametre.Kyf = 120000; % N/m
             % Rapport de demultiplication direction
             Parametre.id = 14; 
+            Parametre.temps = 2; %s
+            Parametre.h = 0.45; %m, hauteur CDG
         otherwise
             error("Le véhicule choisi n'existe pas");
     end

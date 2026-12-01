@@ -13,7 +13,7 @@ Nbs = length(T_);
 ui = 50 / 3.6; %vitesse lineaire du vehicule au centre de gravite en m/s
 u_ = ui * ones(Nbs, 1); 
 
-Parametre = parametre("Peugeot");
+Parametre = parametre("Peugeot 208");
 
 id = Parametre.id; % Rapport de demultiplication direction
 %on met consant pour l'instant mais a changer dans le future
@@ -25,7 +25,7 @@ beta_ = betai * ones(Nbs, 1);
 mu = mu_sol("Beton sec");
 
 %cas lineaire avec saturation
-[delta_, deltaf_, deltar_, dtheta_, X_, Y_, ay_, Fyr_] = dynamique(u_, beta_, 1, 0, 0, mu, Parametre);
+[delta_, deltaf_, deltar_, dtheta_, X_, Y_, ay_] = dynamique(u_, beta_, 1, 0, -1, mu, Parametre);
 % 0 = lineaire
 % 1 = lineaire avec saturation
 [dtheta1_, X1_, Y1_, ay1_ ] = cinematique(u_,beta_, Parametre);
