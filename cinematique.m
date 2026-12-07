@@ -6,7 +6,7 @@ L = Lr + Lf;
 
 
 Ti = 0; % temps initial et final
-Tf = 100;
+Tf = 20;
 dt = 0.001;
 
 T_ = (Ti : dt : Tf)'; %vecteur temps

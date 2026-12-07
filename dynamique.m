@@ -1,10 +1,4 @@
-function[delta_, deltaf_, deltar_, dtheta_, X_, Y_, ay_] = dynamique(u_,beta_, type_de_contact, glr, glf, mu, Parametre)
-
-disp("===== ENTREE DYNAMIQUE =====")
-disp("glr reçu = ")
-disp(glr)
-disp("glf reçu = ")
-disp(glf)
+function [delta_, deltaf_, deltar_, dtheta_, X_, Y_, ay_, K_, Vcrit_] = dynamique(u_,beta_, type_de_contact, glr, glf, mu, Parametre)
 
 m = Parametre.m ; %kg
 g = 9.81; % m/s^2
@@ -23,7 +17,7 @@ h = Parametre.h;
 
 
 Ti = 0; % temps initial et final
-Tf = 100;
+Tf = 20;
 dt = 0.001;
 
 T_ = (Ti : dt : Tf)'; %vecteur temps
@@ -68,6 +62,13 @@ Fxr_ = zeros(Nbs, 1);
 Fxf_ = zeros(Nbs, 1);
 Fyr_ = zeros(Nbs, 1);
 Fyf_ = zeros(Nbs, 1);
+
+ %vitesse critique et gradient de sous-virage
+
+K_ = zeros(Nbs,1);
+Vcrit_ = zeros(Nbs,1);
+
+
 
 
 for i=1:(Nbs - 1)
@@ -121,7 +122,14 @@ for i=1:(Nbs - 1)
             Fyf_0 =  - Cf * deltaf_0 * cos(beta_0);
             Fxr_0 = 0;
             Fyr_0 = - Cr * deltar_0;
+            % v crit et K
+            K0 = (m * (Lr*Cr - Lf*Cf)) /(Cf*Cr*L);
+            K_(i) = K0;
+            Vcrit_(i) = sqrt(L / abs(K0));
+
         elseif type_de_contact == 1
+
+           
             %Arriere
             %glr_0 = (dthetarsg_0 - u_0 * cos(deltar_0)/ Rdyn)/max(abs(dethetarsg_0),abs(u_0 * cos(deltar_0)/ Rdyn));
             sigmar_0 = ((1-glr_0) * mu * Fzr_0)/ (2 * sqrt(Kxr^2 * glr_0^2 + Kyr^2 * tan(deltar_0)^2));
@@ -147,6 +155,12 @@ for i=1:(Nbs - 1)
                 Fxf_0 = -(Kxf * glf_0 * tauf_0 / (1 - glf_0))* sin(beta_0);
                 Fyf_0 = - (Kyf * tan(deltaf_0) * tauf_0 / (1 - glf_0))*cos(beta_0);
             end
+
+            idx = abs(ay_) > 0.1;
+
+            K_(idx) = (deltaf_(idx) - deltar_(idx)) ./ ay_(idx);
+
+            Vcrit_(idx) = sqrt(L ./ abs (K_(idx)));
         end
     
         %equations 
