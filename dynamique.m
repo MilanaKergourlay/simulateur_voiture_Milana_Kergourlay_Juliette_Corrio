@@ -127,6 +127,33 @@ for i=1:(Nbs - 1)
             K_(i) = K0;
             Vcrit_(i) = sqrt(L / abs(K0));
 
+        elseif type_de_contact == 2
+
+        % MODELE LINEAIRE AVEC SATURATION
+    
+        % Calcul des efforts lineaires
+        Fxf_0 = Cf * deltaf_0 * sin(beta_0);
+        Fyf_0 = -Cf * deltaf_0 * cos(beta_0);
+    
+        Fxr_0 = 0;
+        Fyr_0 = -Cr * deltar_0;
+    
+        % Limitation des forces laterales par l'adherence
+        Fyf_max = mu * max(Fzf_0, 0);
+        Fyr_max = mu * max(Fzr_0, 0);
+    
+        Fyf_0 = max(-Fyf_max, min(Fyf_0, Fyf_max));
+        Fyr_0 = max(-Fyr_max, min(Fyr_0, Fyr_max));
+    
+        % Gradient et vitesse critique theorique
+        K0 = (m * (Lr*Cr - Lf*Cf)) / (Cf*Cr*L);
+        K_(i) = K0;
+        
+        if K0 < 0
+            Vcrit_(i) = sqrt(L / abs(K0)) * 3.6;
+        else
+            Vcrit_(i) = NaN;
+        end
         elseif type_de_contact == 1
 
            
